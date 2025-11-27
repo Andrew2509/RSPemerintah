@@ -1,0 +1,117 @@
+@startuml 3.2_Flowchart
+!theme plain
+skinparam defaultFontSize 9
+skinparam defaultFontName Arial
+skinparam maxMessageSize 50
+skinparam wrapWidth 150
+
+skinparam activity {
+    BackgroundColor #E1F5FF
+    BorderColor #0066CC
+    FontSize 9
+    FontColor #000000
+    FontStyle bold
+}
+
+skinparam activityDiamond {
+    BackgroundColor #FFE6CC
+    BorderColor #FF6600
+    FontSize 8
+    FontColor #000000
+}
+
+skinparam startEnd {
+    BackgroundColor #CCFFCC
+    BorderColor #00CC00
+    FontSize 9
+    FontColor #000000
+}
+
+skinparam arrow {
+    Color #0066CC
+    FontSize 8
+}
+
+title Flowchart - Proses Registrasi dan Triage Pasien
+
+start
+
+:Masuk ke\nSistem;
+:Login sebagai\nPetugas;
+
+if (Pilih\nMenu?) then (Registrasi)
+    :Isi Form\nRegistrasi;
+    :Pilih Kategori\nPasien;
+
+    if (Kategori?) then (BPJS)
+        :Isi Data\nBPJS;
+    else if (Asuransi)
+        :Isi Data\nAsuransi;
+    else if (SISRUTE)
+        :Isi Data\nRujukan;
+    else if (Telemedis)
+        :Isi Data\nTelemedis;
+    else (Umum)
+        :Lanjut;
+    endif
+
+    :Isi Data\nIdentitas;
+    :Isi Data\nKeluarga;
+    :Isi Data Alergi\n& Riwayat;
+    :Validasi\nData;
+
+    if (Data\nValid?) then (Ya)
+        :Simpan Data\nPasien;
+        :Generate\nMRN;
+        :Generate\nQR Code;
+        :Generate\nWristband;
+        :Tampilkan\nKonfirmasi;
+    else (Tidak)
+        :Tampilkan\nError;
+        :Kembali ke\nForm;
+    endif
+
+else if (Triage) then
+    :Pilih\nPasien;
+    :Isi Data\nGCS;
+    :Isi Vital\nSigns;
+    :Isi Data Alergi\nKritis;
+    :Hitung ESI\nLevel;
+    :Tentukan\nPrioritas;
+
+    if (Kritis tanpa\nKeluarga?) then (Ya)
+        :Aktifkan Consent\nEmergency Protocol;
+    else (Tidak)
+    endif
+
+    :Simpan Data\nTriage;
+    :Tampilkan Hasil\nTriage;
+
+else if (Scan QR) then
+    :Scan QR\nCode;
+
+    if (QR Code\nValid?) then (Ya)
+        :Tampilkan Data\nPasien;
+        :Pilih\nAksi;
+
+        if (Aksi?) then (Detail)
+            :Tampilkan Detail\nPasien;
+        else if (Edit)
+            :Edit Data\nPasien;
+        else if (Triage)
+            :Lakukan\nTriage;
+        endif
+    else (Tidak)
+        :Tampilkan\nError;
+    endif
+
+else (Dashboard)
+    :Tampilkan\nStatistik;
+    :Tampilkan\nGrafik;
+endif
+
+:Logout;
+stop
+
+@enduml
+

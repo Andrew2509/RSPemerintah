@@ -1,0 +1,147 @@
+{
+  "info": {
+    "name": "RSPemerintah Government Bridge",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Collection untuk uji BPJS VClaim, SISRUTE, dan SATUSEHAT (bridge)."
+  },
+  "item": [
+    {
+      "name": "BPJS - Cari Peserta",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/bridge/bpjs/peserta?no_kartu=1234567890&tgl_pelayanan=2025-11-26",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "bridge",
+            "bpjs",
+            "peserta"
+          ],
+          "query": [
+            {
+              "key": "no_kartu",
+              "value": "1234567890"
+            },
+            {
+              "key": "tgl_pelayanan",
+              "value": "2025-11-26"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "BPJS - Submit Klaim",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/bridge/bpjs/klaim",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "bridge",
+            "bpjs",
+            "klaim"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"noSep\": \"123456789012\",\n  \"tglSep\": \"2025-11-26\",\n  \"diagnosa\": {\"kode\": \"A00\", \"nama\": \"Kolera\"}\n}"
+        }
+      }
+    },
+    {
+      "name": "SISRUTE - Referral Keluar",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/bridge/sisrute/referral-keluar",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "bridge",
+            "sisrute",
+            "referral-keluar"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"noKartu\": \"1234567890\",\n  \"peserta\": {\n    \"noKartu\": \"1234567890\",\n    \"nama\": \"Budi\",\n    \"tglLahir\": \"1980-01-01\"\n  },\n  \"diagnosa\": \"A00\",\n  \"poliRujukan\": \"POLI01\"\n}"
+        }
+      }
+    },
+    {
+      "name": "SATUSEHAT - Encounter",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/bridge/satusehat/encounter",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "bridge",
+            "satusehat",
+            "encounter"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"resourceType\": \"Encounter\",\n  \"status\": \"finished\",\n  \"subject\": {\n    \"identifier\": {\"value\": \"1234567890\"}\n  }\n}"
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000",
+      "description": "URL aplikasi lokal"
+    }
+  ]
+}
+

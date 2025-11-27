@@ -1,0 +1,171 @@
+@startuml 3.5_Sequence_Diagram
+!theme plain
+skinparam sequence {
+    ArrowColor #0066CC
+    ActorBorderColor #0066CC
+    LifeLineBorderColor #0066CC
+    LifeLineBackgroundColor #E1F5FF
+    ParticipantBorderColor #0066CC
+    ParticipantBackgroundColor #E1F5FF
+}
+
+title Sequence Diagram - Interaksi Registrasi dan Triage Pasien
+
+actor "Petugas Registrasi" as PR
+participant "PatientRegistration\n(Livewire)" as PRComp
+participant "Patient Model" as Patient
+participant "Database" as DB
+
+== Registrasi Pasien ==
+
+PR -> PRComp: 1. Buka Form Registrasi
+activate PRComp
+PRComp -> PR: 2. Tampilkan Form
+
+PR -> PRComp: 3. Input Data Pasien
+PR -> PRComp: 4. Pilih Kategori Pasien
+activate PRComp
+PRComp -> PRComp: 5. Reset Category Fields
+deactivate PRComp
+
+PR -> PRComp: 6. Submit Form
+activate PRComp
+PRComp -> PRComp: 7. Validate Data
+
+alt Data Valid
+    PRComp -> Patient: 8. create(patientData)
+    activate Patient
+    
+    Patient -> Patient: 9. boot() - Generate MRN
+    Patient -> Patient: 10. generateMedicalRecordNumber()
+    Patient -> Patient: 11. generateNationalMRN()
+    
+    Patient -> DB: 12. INSERT INTO patients
+    activate DB
+    DB -> Patient: 13. Return Patient ID
+    deactivate DB
+    
+    Patient -> Patient: 14. created() - Generate QR
+    Patient -> Patient: 15. generateQRCode()
+    Patient -> Patient: 16. generateWristbandNumber()
+    
+    Patient -> DB: 17. UPDATE patients SET qr_code, wristband
+    activate DB
+    DB -> Patient: 18. Success
+    deactivate DB
+    
+    Patient -> PRComp: 19. Return Patient Object
+    deactivate Patient
+    
+    PRComp -> PR: 20. Redirect to Patient Detail
+else Data Tidak Valid
+    PRComp -> PR: 21. Show Validation Errors
+end
+deactivate PRComp
+
+== Triage Pasien ==
+
+actor "Petugas Triage" as PT
+participant "TriageForm\n(Livewire)" as TFComp
+participant "TriageRecord Model" as Triage
+
+PT -> TFComp: 1. Buka Form Triage (patient_id)
+activate TFComp
+TFComp -> Patient: 2. findOrFail(patient_id)
+activate Patient
+Patient -> DB: 3. SELECT * FROM patients
+activate DB
+DB -> Patient: 4. Return Patient Data
+deactivate DB
+Patient -> TFComp: 5. Return Patient
+deactivate Patient
+
+TFComp -> PT: 6. Tampilkan Form dengan Data Pasien
+
+PT -> TFComp: 7. Input GCS
+activate TFComp
+TFComp -> TFComp: 8. calculateGCSTotal()
+deactivate TFComp
+
+PT -> TFComp: 9. Input Vital Signs
+activate TFComp
+TFComp -> TFComp: 10. calculateESIAndPriority()
+TFComp -> Triage: 11. determineESILevel()
+activate Triage
+Triage -> Triage: 12. calculateVitalSignScore()
+Triage -> Triage: 13. determineESILevel()
+Triage -> TFComp: 14. Return ESI Level
+deactivate Triage
+TFComp -> Triage: 15. determinePriority()
+activate Triage
+Triage -> TFComp: 16. Return Priority
+deactivate Triage
+deactivate TFComp
+
+PT -> TFComp: 17. Submit Triage
+activate TFComp
+TFComp -> TFComp: 18. Validate Data
+
+alt Data Valid
+    TFComp -> Triage: 19. create(triageData)
+    activate Triage
+    
+    Triage -> Triage: 20. boot() - saving()
+    Triage -> Triage: 21. calculateGCSTotal()
+    Triage -> Triage: 22. calculateVitalSignScore()
+    Triage -> Triage: 23. determineESILevel()
+    Triage -> Triage: 24. determinePriority()
+    
+    alt Pasien Kritis tanpa Keluarga
+        Triage -> Triage: 25. shouldActivateConsentProtocol()
+        Triage -> Triage: 26. Set consent_emergency_protocol = true
+    end
+    
+    Triage -> DB: 27. INSERT INTO triage_records
+    activate DB
+    DB -> Triage: 28. Return Triage ID
+    deactivate DB
+    
+    Triage -> TFComp: 29. Return TriageRecord
+    deactivate Triage
+    
+    TFComp -> PT: 30. Redirect to Patient Detail
+else Data Tidak Valid
+    TFComp -> PT: 31. Show Validation Errors
+end
+deactivate TFComp
+
+== Scan QR Wristband ==
+
+actor "Petugas Medis" as PM
+participant "QRWristbandScanner\n(Livewire)" as QRComp
+
+PM -> QRComp: 1. Buka Scanner
+activate QRComp
+QRComp -> PM: 2. Tampilkan Scanner Interface
+
+PM -> QRComp: 3. Scan QR Code (qrCode)
+activate QRComp
+QRComp -> QRComp: 4. Parse QR Code
+
+QRComp -> Patient: 5. where('medical_record_number', mrn)
+activate Patient
+Patient -> DB: 6. SELECT * FROM patients WHERE...
+activate DB
+DB -> Patient: 7. Return Patient Data
+deactivate DB
+Patient -> QRComp: 8. Return Patient
+deactivate Patient
+
+alt Patient Ditemukan
+    QRComp -> PM: 9. Tampilkan Data Pasien
+    PM -> QRComp: 10. Go to Patient Detail
+    QRComp -> QRComp: 11. redirect(route('patients.show'))
+    QRComp -> PM: 12. Navigate to Patient Detail
+else Patient Tidak Ditemukan
+    QRComp -> PM: 13. Show Error Message
+end
+deactivate QRComp
+
+@enduml
+

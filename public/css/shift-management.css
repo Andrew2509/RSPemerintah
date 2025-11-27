@@ -1,0 +1,28 @@
+/* Shift Management Styles - Reuse styles from staff-management */
+.shift-management-container {
+    padding: 24px;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.shift-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 32px;
+}
+
+.shift-header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: #111827;
+    margin: 0 0 8px 0;
+}
+
+.shift-header p {
+    color: #6b7280;
+    margin: 0;
+}
+
+/* Reuse all other styles from staff-management.css */
+

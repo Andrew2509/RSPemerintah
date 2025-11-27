@@ -1,0 +1,202 @@
+/* Room Management Styles */
+.room-management-container {
+    padding: 24px;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.room-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 32px;
+}
+
+.room-header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: #111827;
+    margin: 0 0 8px 0;
+}
+
+.room-header p {
+    color: #6b7280;
+    margin: 0;
+}
+
+/* Rooms Grid */
+.rooms-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 24px;
+    margin-bottom: 32px;
+}
+
+.room-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    transition: box-shadow 0.2s;
+}
+
+.room-card:hover {
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.room-card-header {
+    padding: 20px;
+    background: linear-gradient(to right, #f9fafb, #f3f4f6);
+    border-bottom: 1px solid #e5e7eb;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.room-card-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #111827;
+    margin: 0 0 4px 0;
+}
+
+.room-card-number {
+    font-size: 14px;
+    color: #6b7280;
+    margin: 0;
+}
+
+.room-card-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.room-card-body {
+    padding: 20px;
+}
+
+.room-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.room-stat-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.room-stat-label {
+    font-size: 12px;
+    color: #6b7280;
+    font-weight: 500;
+}
+
+.room-stat-value {
+    font-size: 20px;
+    font-weight: 700;
+    color: #111827;
+}
+
+.room-rate {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px;
+    background: #f9fafb;
+    border-radius: 8px;
+    margin-bottom: 16px;
+}
+
+.room-rate-label {
+    font-size: 14px;
+    color: #6b7280;
+}
+
+.room-rate-value {
+    font-size: 16px;
+    font-weight: 700;
+    color: #059669;
+}
+
+.room-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.btn-sm {
+    padding: 8px 16px;
+    font-size: 14px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 500;
+    transition: all 0.2s;
+}
+
+.btn-sm.btn-secondary {
+    background: #f3f4f6;
+    color: #374151;
+}
+
+.btn-sm.btn-secondary:hover {
+    background: #e5e7eb;
+}
+
+.btn-sm.btn-edit {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.btn-sm.btn-edit:hover {
+    background: #bfdbfe;
+}
+
+.badge-orange {
+    background: #fed7aa;
+    color: #9a3412;
+}
+
+.badge-red {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.empty-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 60px 20px;
+    color: #6b7280;
+}
+
+/* Risk Assessment Box */
+/* Note: Filter, modal, form styles are reused from staff-management.css which is loaded in layout */
+.risk-assessment-box {
+    margin-top: 20px;
+    padding: 16px;
+    border-radius: 8px;
+}
+
+.info-box {
+    padding: 16px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .rooms-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .room-stats {
+        grid-template-columns: 1fr;
+    }
+}
+

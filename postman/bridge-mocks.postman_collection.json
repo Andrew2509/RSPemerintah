@@ -1,0 +1,115 @@
+{
+  "info": {
+    "name": "Government Bridge Dummy",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Calls the local dummy services for SatuSehat, SISRUTE, and BPJS using the mock servers."
+  },
+  "item": [
+    {
+      "name": "SatuSehat / Patient",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{gateway_host}}/api/bridge/satusehat/patient?nik={{patient_nik}}",
+          "host": [
+            "{{gateway_host}}"
+          ],
+          "path": [
+            "api",
+            "bridge",
+            "satusehat",
+            "patient"
+          ],
+          "query": [
+            {
+              "key": "nik",
+              "value": "{{patient_nik}}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "SatuSehat / Token Check (direct mock)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"client_id\": \"dummy\", \"client_secret\": \"dummy\"}"
+        },
+        "url": {
+          "raw": "http://127.0.0.1:8003/oauth/token",
+          "protocol": "http",
+          "host": [
+            "127",
+            "0",
+            "0",
+            "1"
+          ],
+          "port": "8003",
+          "path": [
+            "oauth",
+            "token"
+          ]
+        }
+      }
+    },
+    {
+      "name": "SISRUTE / Referral Masuk",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://127.0.0.1:8002/referral-masuk",
+          "protocol": "http",
+          "host": [
+            "127",
+            "0",
+            "0",
+            "1"
+          ],
+          "port": "8002",
+          "path": [
+            "referral-masuk"
+          ]
+        }
+      }
+    },
+    {
+      "name": "BPJS / Peserta",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://127.0.0.1:8001/Peserta/{{bpjs_card}}?tglPelayanan={{date}}",
+          "protocol": "http",
+          "host": [
+            "127",
+            "0",
+            "0",
+            "1"
+          ],
+          "port": "8001",
+          "path": [
+            "Peserta",
+            "{{bpjs_card}}"
+          ],
+          "query": [
+            {
+              "key": "tglPelayanan",
+              "value": "{{date}}"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+

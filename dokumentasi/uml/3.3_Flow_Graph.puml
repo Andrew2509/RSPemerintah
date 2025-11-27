@@ -1,0 +1,123 @@
+@startuml 3.3_Flow_Graph
+!theme plain
+skinparam defaultFontSize 9
+skinparam maxMessageSize 50
+
+skinparam activity {
+    BackgroundColor #E1F5FF
+    BorderColor #0066CC
+}
+
+skinparam activityDiamond {
+    BackgroundColor #FFE6CC
+    BorderColor #FF6600
+}
+
+skinparam partition {
+    BackgroundColor #F0F8FF
+    BorderColor #0066CC
+}
+
+title Flow Graph - Alur Kontrol Sistem RSPemerintah
+
+start
+
+:A : Start;
+:B : Login;
+if (C : Auth?) then (yes)
+else (no)
+    :D : Error;
+    stop
+endif
+
+:E : Dashboard;
+if (F : Action?) then
+endif
+
+partition "Registrasi" {
+    if (G : Register?) then (yes)
+        :H : Load Form;
+        :I : Fill Data;
+        :J : Validate;
+        if (K : Valid?) then (yes)
+            :L : Save;
+            :M : Gen MRN;
+            :N : Gen QR;
+            :O : Gen WB;
+            :P : Success;
+        else (no)
+            :Q : Error;
+            :I : Fill Data;
+        endif
+    endif
+}
+
+partition "Triage" {
+    if (R : Triage?) then (yes)
+        :S : Select;
+        :T : GCS;
+        :U : Vital;
+        :V : ESI;
+        :W : Priority;
+        if (X : Critical?) then (yes)
+            :Y : Consent;
+        endif
+        :Z : Save;
+        :AA : Result;
+    endif
+}
+
+partition "QR Scan" {
+    if (AB : Scan?) then (yes)
+        :AC : Read;
+        :AD : Parse;
+        :AE : Find;
+        if (AF : Found?) then (yes)
+            :AG : Show;
+            if (AH : Action?) then
+                if (AI : Detail?) then (yes)
+                    :AJ : Detail;
+                else if (AK : Edit?) then (yes)
+                    :AL : Edit;
+                else if (AM : Triage?) then (yes)
+                    :AM2 : Triage;
+                endif
+            endif
+        else (no)
+            :AN : Error;
+        endif
+    endif
+}
+
+partition "Management" {
+    if (AO : List?) then (yes)
+        :AP : Load;
+        :AQ : Display;
+        if (AR : Select?) then (yes)
+            :AJ2 : Show Detail;
+        endif
+    endif
+
+    if (AS : Edit?) then (yes)
+        :AT : Load;
+        :AU : Form;
+        :AV : Update;
+        :AW : Validate;
+        if (AX : Valid?) then (yes)
+            :AY : Save;
+            :AZ : Success;
+        else (no)
+            :BA : Error;
+        endif
+    endif
+}
+
+if (BB : Logout?) then (yes)
+    :BC : End;
+    stop
+else (no)
+    :BD : Menu;
+endif
+
+@enduml
+

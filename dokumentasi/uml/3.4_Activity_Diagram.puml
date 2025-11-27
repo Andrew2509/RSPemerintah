@@ -1,0 +1,131 @@
+@startuml 3.4_Activity_Diagram
+!theme plain
+skinparam activity {
+    BackgroundColor #E1F5FF
+    BorderColor #0066CC
+    FontColor #000000
+    StartColor #CCFFCC
+    EndColor #FFCCCC
+    BarColor #FFE6CC
+}
+skinparam arrow {
+    Color #0066CC
+}
+
+title Activity Diagram - Aktivitas Sistem RSPemerintah
+
+|#LightBlue|Petugas Registrasi|
+start
+:Login ke Sistem;
+:Masuk ke Menu Registrasi;
+
+|#LightGreen|Sistem|
+:Load Form Registrasi;
+
+|Petugas Registrasi|
+:Input Data Identitas Pasien;
+:Input NIK, Nama, Tanggal Lahir;
+:Input Alamat, Kontak;
+
+|Sistem|
+:Validasi Data Identitas;
+
+|Petugas Registrasi|
+:Pilih Kategori Pasien;
+
+|Sistem|
+if (Kategori Pasien?) then (BPJS)
+    |Petugas Registrasi|
+    :Input Nomor BPJS;
+    :Input Kelas BPJS;
+    :Input Masa Aktif BPJS;
+else if (Asuransi Swasta)
+    |Petugas Registrasi|
+    :Input Nama Perusahaan Asuransi;
+    :Input Nomor Polis;
+    :Input Nomor Kartu;
+else if (SISRUTE)
+    |Petugas Registrasi|
+    :Input Nomor Rujukan;
+    :Input RS Pengirim;
+    :Input Alasan Rujukan;
+else if (Telemedis)
+    |Petugas Registrasi|
+    :Input Platform Telemedis;
+    :Input Catatan Telemedis;
+else (Umum)
+endif
+
+|Petugas Registrasi|
+:Input Data Keluarga;
+:Input Kontak Darurat;
+:Input Riwayat Alergi;
+:Input Riwayat Medis;
+
+|Sistem|
+:Validasi Semua Data;
+if (Data Valid?) then (Ya)
+    :Generate Medical Record Number;
+    :Generate National MRN;
+    :Generate QR Code;
+    :Generate Wristband Number;
+    :Simpan Data Pasien;
+    :Tampilkan Konfirmasi Sukses;
+    
+    |#LightYellow|Petugas Triage|
+    :Pilih Pasien untuk Triage;
+    :Input GCS (Eye, Verbal, Motor);
+    :Input Vital Signs;
+    :Input Keluhan Utama;
+    
+    |Sistem|
+    :Hitung GCS Total;
+    :Hitung Vital Sign Score;
+    :Tentukan ESI Level;
+    :Tentukan Prioritas;
+    
+    if (Pasien Kritis tanpa Keluarga?) then (Ya)
+        :Aktifkan Consent Emergency Protocol;
+        :Set Consent Reason;
+        :Set Consent Issued At;
+    else (Tidak)
+    endif
+    
+    :Simpan Triage Record;
+    :Tampilkan Hasil Triage;
+    
+else (Tidak)
+    :Tampilkan Error Validasi;
+    |Petugas Registrasi|
+    :Perbaiki Data;
+    note right: Kembali ke Input Data
+endif
+
+|#LightCoral|Petugas Medis|
+:Scan QR Wristband;
+:Parse QR Code;
+:Load Data Pasien;
+
+if (Data Pasien Ditemukan?) then (Ya)
+    :Tampilkan Data Pasien;
+    
+    if (Aksi?) then (Lihat Detail)
+        :Tampilkan Detail Lengkap;
+        :Tampilkan Riwayat Triage;
+    else if (Edit Data)
+        :Load Form Edit;
+        :Update Data Pasien;
+        :Simpan Perubahan;
+    else if (Triage)
+        note right: Kembali ke Proses Triage
+    endif
+else (Tidak)
+    :Tampilkan Error;
+endif
+
+|Sistem|
+:Logout;
+stop
+
+@enduml
+

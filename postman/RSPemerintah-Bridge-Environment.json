@@ -1,0 +1,55 @@
+{
+  "id": "bridge-environment",
+  "name": "RSPemerintah Bridge",
+  "values": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000",
+      "enabled": true
+    },
+    {
+      "key": "BPJS_CONSUMER_KEY",
+      "value": "",
+      "enabled": true
+    },
+    {
+      "key": "BPJS_CONSUMER_SECRET",
+      "value": "",
+      "enabled": true
+    },
+    {
+      "key": "BPJS_USER_KEY",
+      "value": "",
+      "enabled": true
+    },
+    {
+      "key": "SISRUTE_API_KEY",
+      "value": "",
+      "enabled": true
+    },
+    {
+      "key": "SISRUTE_SECRET_KEY",
+      "value": "",
+      "enabled": true
+    },
+    {
+      "key": "SATUSEHAT_CLIENT_ID",
+      "value": "",
+      "enabled": true
+    },
+    {
+      "key": "SATUSEHAT_CLIENT_SECRET",
+      "value": "",
+      "enabled": true
+    },
+    {
+      "key": "SATUSEHAT_ORGANIZATION_ID",
+      "value": "",
+      "enabled": true
+    }
+  ],
+  "_postman_variable_scope": "environment",
+  "_postman_exported_at": "2025-11-26T00:00:00.000Z",
+  "_postman_exported_using": "Postman/10.16.12"
+}
+

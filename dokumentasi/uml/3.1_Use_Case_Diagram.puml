@@ -1,0 +1,101 @@
+@startuml 3.1_Use_Case_Diagram
+!theme plain
+skinparam defaultFontSize 10
+skinparam defaultFontName Arial
+skinparam maxMessageSize 60
+skinparam wrapWidth 200
+skinparam linetype ortho
+
+skinparam actor {
+    BackgroundColor #FFFFFF
+    BorderColor #0066CC
+    FontSize 10
+}
+
+skinparam usecase {
+    BackgroundColor #E1F5FF
+    BorderColor #0066CC
+    FontSize 9
+}
+
+skinparam rectangle {
+    BackgroundColor #F0F8FF
+    BorderColor #0066CC
+}
+
+title Use Case Diagram - Sistem Manajemen Rumah Sakit Pemerintah (RSPemerintah)
+
+left to right direction
+
+actor "Petugas\nRegistrasi" as PetugasRegistrasi
+actor "Petugas\nTriage" as PetugasTriage
+actor "Petugas\nMedis" as PetugasMedis
+actor "Admin" as Admin
+actor "Pasien" as Pasien
+
+rectangle "Sistem RSPemerintah" {
+    usecase "Registrasi\nPasien Baru" as UC1
+    usecase "Lihat Daftar\nPasien" as UC2
+    usecase "Lihat Detail\nPasien" as UC3
+    usecase "Edit Data\nPasien" as UC4
+    usecase "Lakukan\nTriage" as UC5
+    usecase "Scan QR\nWristband" as UC6
+    usecase "Lihat\nDashboard" as UC7
+    usecase "Generate\nQR Code" as UC8
+    usecase "Generate\nWristband" as UC9
+    usecase "Kelola Data\nPasien" as UC10
+}
+
+' Relasi Petugas Registrasi
+PetugasRegistrasi --> UC1 : <<include>>
+PetugasRegistrasi --> UC2
+PetugasRegistrasi --> UC3
+PetugasRegistrasi --> UC8
+PetugasRegistrasi --> UC9
+
+' Relasi Petugas Triage
+PetugasTriage --> UC2
+PetugasTriage --> UC3
+PetugasTriage --> UC5
+PetugasTriage --> UC6
+
+' Relasi Petugas Medis
+PetugasMedis --> UC2
+PetugasMedis --> UC3
+PetugasMedis --> UC4
+PetugasMedis --> UC6
+PetugasMedis --> UC7
+
+' Relasi Admin
+Admin --> UC2
+Admin --> UC3
+Admin --> UC4
+Admin --> UC7
+Admin --> UC10
+
+' Relasi Pasien
+Pasien --> UC6
+
+' Include relationships
+UC1 ..> UC8 : <<include>>
+UC1 ..> UC9 : <<include>>
+UC5 ..> UC3 : <<include>>
+
+note bottom of UC1
+  Registrasi pasien dengan berbagai
+  kategori: Umum, BPJS, Asuransi,
+  Program Pemerintah, SISRUTE, Telemedis
+end note
+
+note bottom of UC5
+  Triage menggunakan ESI Level
+  dan GCS (Glasgow Coma Scale)
+end note
+
+note bottom of UC6
+  Scan QR code pada wristband
+  untuk akses cepat data pasien
+end note
+
+@enduml
+

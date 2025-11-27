@@ -1,0 +1,174 @@
+@startuml 3.7_Entity_Relationship_Diagram
+!theme plain
+skinparam entity {
+    BackgroundColor #E1F5FF
+    BorderColor #0066CC
+}
+skinparam linetype ortho
+
+title Entity Relationship Diagram - Database Schema RSPemerintah
+
+entity "users" {
+    * id : BIGINT <<PK>>
+    --
+    * name : VARCHAR(255)
+    * email : VARCHAR(255) <<UNIQUE>>
+    * email_verified_at : TIMESTAMP
+    * password : VARCHAR(255)
+    * remember_token : VARCHAR(100)
+    * created_at : TIMESTAMP
+    * updated_at : TIMESTAMP
+}
+
+entity "patients" {
+    * id : BIGINT <<PK>>
+    --
+    * medical_record_number : VARCHAR <<UNIQUE>>
+    * national_mrn : VARCHAR
+    * nik : VARCHAR(16) <<UNIQUE>>
+    * name : VARCHAR(255)
+    * gender : ENUM('L','P')
+    * birth_date : DATE
+    * birth_place : VARCHAR(255)
+    * address : TEXT
+    * phone : VARCHAR(20)
+    * email : VARCHAR(255)
+    * occupation : VARCHAR(255)
+    * category : ENUM('umum','bpjs','asuransi_swasta','program_pemerintah','sisrute','telemedis')
+    * service_type : ENUM('urj','uri','ugd')
+    * status : ENUM('active','inactive','deceased')
+    --
+    * bpjs_number : VARCHAR(50)
+    * bpjs_class : VARCHAR(10)
+    * bpjs_active_until : DATE
+    --
+    * insurance_company : VARCHAR(255)
+    * insurance_policy_number : VARCHAR(100)
+    * insurance_card_number : VARCHAR(100)
+    --
+    * government_program : ENUM('jampersal','jamkesda','other')
+    * government_program_number : VARCHAR(100)
+    --
+    * referral_number : VARCHAR(100)
+    * referring_hospital : VARCHAR(255)
+    * referral_reason : TEXT
+    * referral_date : DATETIME
+    --
+    * is_telemedicine : BOOLEAN
+    * telemedicine_platform : VARCHAR(255)
+    * telemedicine_notes : TEXT
+    * telemedicine_referral_received_at : DATETIME
+    * telemedicine_expected_arrival : DATETIME
+    * telemedicine_actual_arrival : DATETIME
+    * telemedicine_arrival_status : VARCHAR(50)
+    * telemedicine_arrival_notes : TEXT
+    --
+    * family_name : VARCHAR(255)
+    * family_relationship : VARCHAR(100)
+    * family_phone : VARCHAR(20)
+    * family_address : TEXT
+    * family_nik : VARCHAR(16)
+    --
+    * emergency_contact_name : VARCHAR(255)
+    * emergency_contact_relationship : VARCHAR(100)
+    * emergency_contact_phone : VARCHAR(20)
+    * emergency_contact_phone2 : VARCHAR(20)
+    --
+    * allergies : TEXT
+    * allergy_details : TEXT
+    * last_allergy_incident : DATE
+    * medical_history : TEXT
+    * chronic_diseases : TEXT
+    * notes : TEXT
+    --
+    * qr_code : VARCHAR(255)
+    * wristband_number : VARCHAR(255)
+    * wristband_issued_at : DATETIME
+    * wristband_active : BOOLEAN
+    --
+    * created_by : BIGINT <<FK>>
+    * updated_by : BIGINT <<FK>>
+    * deleted_at : TIMESTAMP
+    * created_at : TIMESTAMP
+    * updated_at : TIMESTAMP
+}
+
+entity "triage_records" {
+    * id : BIGINT <<PK>>
+    --
+    * patient_id : BIGINT <<FK>>
+    * esi_level : INTEGER
+    * priority : ENUM('resuscitation','emergent','urgent','less_urgent','non_urgent')
+    --
+    * gcs_eye : INTEGER
+    * gcs_verbal : INTEGER
+    * gcs_motor : INTEGER
+    * gcs_total : INTEGER
+    --
+    * systolic_bp : INTEGER
+    * diastolic_bp : INTEGER
+    * heart_rate : INTEGER
+    * respiratory_rate : INTEGER
+    * oxygen_saturation : DECIMAL(5,2)
+    * temperature : DECIMAL(4,1)
+    * vital_sign_score : INTEGER
+    --
+    * has_critical_allergy : BOOLEAN
+    * critical_allergy_details : TEXT
+    --
+    * consent_emergency_protocol : BOOLEAN
+    * consent_reason : TEXT
+    * consent_issued_at : DATETIME
+    --
+    * chief_complaint : TEXT
+    * triage_notes : TEXT
+    * triage_by : BIGINT <<FK>>
+    * status : ENUM('active','completed','cancelled')
+    * triage_time : TIMESTAMP
+    --
+    * deleted_at : TIMESTAMP
+    * created_at : TIMESTAMP
+    * updated_at : TIMESTAMP
+}
+
+' Relationships
+users ||--o{ patients : "creates (created_by)"
+users ||--o{ patients : "updates (updated_by)"
+users ||--o{ triage_records : "performs (triage_by)"
+patients ||--o{ triage_records : "has"
+
+note right of patients
+    Indexes:
+    - category
+    - service_type
+    - status
+    - created_at
+end note
+
+note right of triage_records
+    Indexes:
+    - patient_id
+    - esi_level
+    - priority
+    - status
+    - triage_time
+end note
+
+note bottom of patients
+    Auto-generated fields:
+    - medical_record_number (RM{YYYY}{000001})
+    - national_mrn (RS-{CODE}-{YYYYMMDD}-{0001})
+    - qr_code (PATIENT-{MRN}-{TIMESTAMP})
+    - wristband_number (WB{YYYY}{000001})
+end note
+
+note bottom of triage_records
+    Auto-calculated fields:
+    - gcs_total (sum of eye+verbal+motor)
+    - vital_sign_score (0-100)
+    - esi_level (1-5)
+    - priority (based on ESI)
+end note
+
+@enduml
+

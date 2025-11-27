@@ -1,0 +1,275 @@
+@startuml 3.6_Class_Diagram
+!theme plain
+skinparam class {
+    BackgroundColor #E1F5FF
+    BorderColor #0066CC
+    ArrowColor #0066CC
+    FontColor #000000
+}
+
+title Class Diagram - Sistem Manajemen Rumah Sakit Pemerintah
+
+package "App\\Models" {
+    class User {
+        -id: bigint
+        -name: string
+        -email: string
+        -password: string
+        -email_verified_at: datetime
+        -remember_token: string
+        -created_at: timestamp
+        -updated_at: timestamp
+        +patientsCreated(): HasMany
+        +patientsUpdated(): HasMany
+        +triageRecords(): HasMany
+    }
+    
+    class Patient {
+        -id: bigint
+        -medical_record_number: string
+        -national_mrn: string
+        -nik: string
+        -name: string
+        -gender: enum
+        -birth_date: date
+        -birth_place: string
+        -address: text
+        -phone: string
+        -email: string
+        -occupation: string
+        -category: enum
+        -service_type: enum
+        -status: enum
+        -bpjs_number: string
+        -insurance_company: string
+        -referral_number: string
+        -is_telemedicine: boolean
+        -qr_code: string
+        -wristband_number: string
+        -allergies: text
+        -medical_history: text
+        -created_by: bigint
+        -updated_by: bigint
+        -deleted_at: timestamp
+        -created_at: timestamp
+        -updated_at: timestamp
+        +creator(): BelongsTo
+        +updater(): BelongsTo
+        +triageRecords(): HasMany
+        +latestTriage(): HasOne
+        +getAgeAttribute(): int
+        +getFullNameAttribute(): string
+        +generateMedicalRecordNumber(): string
+        +generateNationalMRN(): string
+        +generateQRCode(): string
+        +generateWristbandNumber(): string
+        +calculateExpectedArrival(): Carbon
+        +checkTelemedicineArrivalStatus(): string
+        +scopeByCategory(): QueryBuilder
+        +scopeByServiceType(): QueryBuilder
+        +scopeActive(): QueryBuilder
+        +scopeBpjs(): QueryBuilder
+        +scopeTelemedicine(): QueryBuilder
+        +scopeReferral(): QueryBuilder
+    }
+    
+    class TriageRecord {
+        -id: bigint
+        -patient_id: bigint
+        -esi_level: integer
+        -priority: enum
+        -gcs_eye: integer
+        -gcs_verbal: integer
+        -gcs_motor: integer
+        -gcs_total: integer
+        -systolic_bp: integer
+        -diastolic_bp: integer
+        -heart_rate: integer
+        -respiratory_rate: integer
+        -oxygen_saturation: decimal
+        -temperature: decimal
+        -vital_sign_score: integer
+        -has_critical_allergy: boolean
+        -critical_allergy_details: text
+        -consent_emergency_protocol: boolean
+        -consent_reason: text
+        -consent_issued_at: datetime
+        -chief_complaint: text
+        -triage_notes: text
+        -triage_by: bigint
+        -status: enum
+        -triage_time: timestamp
+        -deleted_at: timestamp
+        -created_at: timestamp
+        -updated_at: timestamp
+        +patient(): BelongsTo
+        +triageOfficer(): BelongsTo
+        +calculateGCSTotal(): int
+        +calculateVitalSignScore(): int
+        +determineESILevel(): int
+        +determinePriority(): string
+        +shouldActivateConsentProtocol(): boolean
+    }
+}
+
+package "App\\Livewire" {
+    class PatientRegistration {
+        +nik: string
+        +name: string
+        +gender: string
+        +birth_date: string
+        +category: string
+        +service_type: string
+        +bpjs_number: string
+        +insurance_company: string
+        +referral_number: string
+        +is_telemedicine: boolean
+        +family_name: string
+        +emergency_contact_name: string
+        +allergies: string
+        +medical_history: string
+        -rules: array
+        -messages: array
+        +updated(propertyName): void
+        +resetCategoryFields(): void
+        +save(): void
+        +render(): View
+    }
+    
+    class TriageForm {
+        +patientId: int
+        +patient: Patient
+        +gcs_eye: string
+        +gcs_verbal: string
+        +gcs_motor: string
+        +gcs_total: string
+        +systolic_bp: string
+        +diastolic_bp: string
+        +heart_rate: string
+        +oxygen_saturation: string
+        +temperature: string
+        +esi_level: string
+        +priority: string
+        +has_critical_allergy: boolean
+        +chief_complaint: string
+        -rules: array
+        +mount(id): void
+        +updated(propertyName): void
+        +calculateGCSTotal(): void
+        +calculateESIAndPriority(): void
+        +save(): void
+        +render(): View
+    }
+    
+    class QRWristbandScanner {
+        +scannedCode: string
+        +patient: Patient
+        +error: string
+        +showResult: boolean
+        +scanQRCode(qrCode): void
+        +goToPatientDetail(): void
+        +resetScan(): void
+        +render(): View
+    }
+    
+    class PatientList {
+        +patients: Collection
+        +search: string
+        +category: string
+        +status: string
+        +loadPatients(): void
+        +deletePatient(id): void
+        +render(): View
+    }
+    
+    class PatientDetail {
+        +patientId: int
+        +patient: Patient
+        +triageRecords: Collection
+        +mount(id): void
+        +render(): View
+    }
+    
+    class PatientEdit {
+        +patientId: int
+        +patient: Patient
+        +name: string
+        +category: string
+        -rules: array
+        +mount(id): void
+        +save(): void
+        +render(): View
+    }
+    
+    class Dashboard {
+        +totalPatients: int
+        +activePatients: int
+        +bpjsPatients: int
+        +triageToday: int
+        +mount(): void
+        +render(): View
+    }
+}
+
+package "App\\Enums" {
+    enum PatientCategory {
+        UMUM
+        BPJS
+        ASURANSI_SWASTA
+        PROGRAM_PEMERINTAH
+        SISRUTE
+        TELEMEDIS
+    }
+    
+    enum ServiceType {
+        URJ
+        URI
+        UGD
+    }
+    
+    enum TriagePriority {
+        RESUSCITATION
+        EMERGENT
+        URGENT
+        LESS_URGENT
+        NON_URGENT
+    }
+}
+
+' Relationships
+User "1" --> "*" Patient : creates
+User "1" --> "*" Patient : updates
+User "1" --> "*" TriageRecord : performs triage
+Patient "1" --> "*" TriageRecord : has
+PatientRegistration ..> Patient : creates
+TriageForm ..> Patient : uses
+TriageForm ..> TriageRecord : creates
+QRWristbandScanner ..> Patient : finds
+PatientList ..> Patient : displays
+PatientDetail ..> Patient : shows
+PatientDetail ..> TriageRecord : shows
+PatientEdit ..> Patient : updates
+Dashboard ..> Patient : aggregates
+Patient --> PatientCategory : uses
+Patient --> ServiceType : uses
+TriageRecord --> TriagePriority : uses
+
+note right of Patient
+    Auto-generates:
+    - Medical Record Number
+    - National MRN
+    - QR Code
+    - Wristband Number
+end note
+
+note right of TriageRecord
+    Auto-calculates:
+    - GCS Total
+    - Vital Sign Score
+    - ESI Level
+    - Priority
+    - Consent Protocol
+end note
+
+@enduml
+

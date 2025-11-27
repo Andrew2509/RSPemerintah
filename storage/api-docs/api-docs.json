@@ -1,0 +1,861 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "RSPemerintah Government Bridge",
+        "description": "API untuk meneruskan request ke BPJS VClaim, SISRUTE, dan SATUSEHAT/Kemenkes agar integrasi data masyarakat dijalankan secara otomatis.",
+        "version": "1.0"
+    },
+    "servers": [
+        {
+            "url": "http://127.0.0.1:8000",
+            "description": "Base URL layanan"
+        }
+    ],
+    "paths": {
+        "/api/patients": {
+            "get": {
+                "tags": [
+                    "Bridge: Patients"
+                ],
+                "summary": "Daftar pasien lengkap",
+                "description": "Mengembalikan seluruh kolom dari tabel patients dengan pagination dan filter sederhana.",
+                "operationId": "0df0d65f049161931654c3e188ca8f93",
+                "parameters": [
+                    {
+                        "name": "medical_record_number",
+                        "in": "query",
+                        "description": "Nomor rekam medis untuk mencari langsung satu pasien.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "nik",
+                        "in": "query",
+                        "description": "Nomor induk kependudukan untuk pencarian tunggal.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Pencarian nama, nomor rekam medis, atau NIK.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Jumlah baris per halaman.",
+                        "schema": {
+                            "type": "integer",
+                            "default": 50
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Daftar pasien berhasil diambil.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PatientListResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/bridge/bpjs/peserta": {
+            "get": {
+                "tags": [
+                    "Bridge: BPJS VClaim"
+                ],
+                "summary": "Cari data peserta BPJS",
+                "description": "Mencari peserta berdasarkan nomor kartu dan tanggal pelayanan agar informasi identitas bisa dikirimkan ke sistem pemerintah.",
+                "operationId": "2e0da8bc2e5e9ea4cf67969b324ca718",
+                "parameters": [
+                    {
+                        "name": "no_kartu",
+                        "in": "query",
+                        "description": "Nomor kartu peserta BPJS.",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "tgl_pelayanan",
+                        "in": "query",
+                        "description": "Tanggal pelayanan yang akan diverifikasi.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Data peserta berhasil diperoleh dan disalurkan.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BridgeResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validasi parameter gagal.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/bridge/bpjs/klaim": {
+            "post": {
+                "tags": [
+                    "Bridge: BPJS VClaim"
+                ],
+                "summary": "Submit klaim BPJS VClaim",
+                "description": "Meneruskan payload klaim ke BPJS agar klaim pasien tertangani secara otomatis.",
+                "operationId": "fd5b6db61ce52ecb18b7d5df803dec13",
+                "requestBody": {
+                    "description": "Payload sesuai dokumentasi klaim BPJS VClaim.",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/BPJSKlaimPayload"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Klaim dikirim dan diterima BPJS.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BridgeResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Payload kosong atau tidak valid.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/bridge/bpjs/monitoring-klaim": {
+            "get": {
+                "tags": [
+                    "Bridge: BPJS VClaim"
+                ],
+                "summary": "Monitoring klaim BPJS VClaim",
+                "description": "Meminta daftar klaim dari BPJS berdasarkan rentang tanggal.",
+                "operationId": "5ba348c4874d7d5a088fb8ae45b64de7",
+                "parameters": [
+                    {
+                        "name": "tgl_mulai",
+                        "in": "query",
+                        "description": "Tanggal awal monitoring.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "tgl_akhir",
+                        "in": "query",
+                        "description": "Tanggal akhir monitoring.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Ringkasan klaim dikirim ke klien.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BridgeResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validasi rentang tanggal gagal.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/bridge/sisrute/referral-masuk": {
+            "get": {
+                "tags": [
+                    "Bridge: SISRUTE"
+                ],
+                "summary": "Tarik referral masuk dari SISRUTE",
+                "description": "Membaca referral masuk dengan query string yang ditentukan oleh SISRUTE.",
+                "operationId": "0e0b70eefc2a0778dfaa84e8bb8422e5",
+                "parameters": [
+                    {
+                        "name": "filter",
+                        "in": "query",
+                        "description": "Filter query (contoh: tanggal rujukan atau nomor registrasi).",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Daftar referral masuk diteruskan.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BridgeResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/bridge/sisrute/referral-keluar": {
+            "post": {
+                "tags": [
+                    "Bridge: SISRUTE"
+                ],
+                "summary": "Kirim referral keluar ke SISRUTE",
+                "description": "Menyalurkan referral keluar rumah sakit ke sistem SISRUTE.",
+                "operationId": "6174c8749bd81c5b3ae8e377af15f17f",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SISRUTEPayload"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Referral keluar berhasil dikirim.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BridgeResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Payload referral kosong.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/bridge/sisrute/referral/{id}/status": {
+            "put": {
+                "tags": [
+                    "Bridge: SISRUTE"
+                ],
+                "summary": "Perbarui status referral SISRUTE",
+                "description": "Memperbarui data status referral dengan catatan ke sistem pemerintah.",
+                "operationId": "de5e533a11326aaeffdb216d2e928507",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identitas referral yang ingin di-update.",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "status": {
+                                        "type": "string"
+                                    },
+                                    "notes": {
+                                        "type": "string",
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Status referral diperbarui.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BridgeResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validasi status gagal.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/bridge/satusehat/patient": {
+            "get": {
+                "tags": [
+                    "Bridge: SatuSehat"
+                ],
+                "summary": "Cari pasien di SatuSehat",
+                "description": "Mengambil data pasien SatuSehat berdasarkan NIK.",
+                "operationId": "4aa3ad63a6ffb5dd521b86b41e49239f",
+                "parameters": [
+                    {
+                        "name": "nik",
+                        "in": "query",
+                        "description": "Nomor induk kependudukan pasien.",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Data pasien SatuSehat didapat.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BridgeResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "NIK tidak diisi.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/bridge/satusehat/encounter": {
+            "post": {
+                "tags": [
+                    "Bridge: SatuSehat"
+                ],
+                "summary": "Kirim encounter ke SatuSehat",
+                "description": "Menyalurkan encounter pasien ke server SatuSehat (FHIR Encounter).",
+                "operationId": "a4ab88e23d938a419c3e01d8a96ebc88",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SatuSehatPayload"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Encounter berhasil diteruskan.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BridgeResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Payload encounter kosong.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/bridge/satusehat/condition": {
+            "post": {
+                "tags": [
+                    "Bridge: SatuSehat"
+                ],
+                "summary": "Kirim condition ke SatuSehat",
+                "description": "Mencatat kondisi medis pasien (Condition) ke SatuSehat.",
+                "operationId": "92e426fe7a2891e67b42244b96f376e1",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SatuSehatPayload"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Condition diteruskan ke SatuSehat.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BridgeResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Payload condition kosong.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/bridge/satusehat/observation": {
+            "post": {
+                "tags": [
+                    "Bridge: SatuSehat"
+                ],
+                "summary": "Kirim observation",
+                "description": "Meneruskan data observation (pemeriksaan/lab) ke SatuSehat.",
+                "operationId": "74cd670c798b42cd140212b7ab05947b",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SatuSehatPayload"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Observation dikirim.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BridgeResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Payload observation kosong.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/bridge/satusehat/medication": {
+            "post": {
+                "tags": [
+                    "Bridge: SatuSehat"
+                ],
+                "summary": "Kirim medication",
+                "description": "Menyalurkan informasi obat (Medication) ke SatuSehat untuk pencatatan pemerintah.",
+                "operationId": "d2d544ec9483ce3770479c92396ea522",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SatuSehatPayload"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Medication sukses dikirim.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BridgeResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Payload medication kosong.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "BridgeResponse": {
+                "description": "Struktur respons penjembatan ke sistem pemerintah.",
+                "properties": {
+                    "data": {
+                        "description": "Payload dari sistem pemerintah.",
+                        "type": "object"
+                    },
+                    "meta": {
+                        "properties": {
+                            "status_code": {
+                                "type": "integer"
+                            },
+                            "error": {
+                                "type": "object",
+                                "nullable": true
+                            }
+                        },
+                        "type": "object"
+                    }
+                },
+                "type": "object"
+            },
+            "ValidationError": {
+                "properties": {
+                    "message": {
+                        "type": "string"
+                    },
+                    "errors": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "schema": "BridgeSchemas",
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "BridgeSchemas": {
+                "type": "array",
+                "items": {
+                    "type": "string"
+                }
+            },
+            "BPJSKlaimPayload": {
+                "description": "Payload klaim BPJS VClaim sesuai dokumentasi klaim.",
+                "properties": {
+                    "klaim": {
+                        "description": "Root klaim.",
+                        "type": "object",
+                        "example": {
+                            "nomorKartu": "123456789",
+                            "tglPelayanan": "2025-11-26"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "SISRUTEPayload": {
+                "description": "Payload referral SISRUTE (keluar/final).",
+                "properties": {
+                    "provinsi": {
+                        "type": "string"
+                    },
+                    "kabupaten": {
+                        "type": "string"
+                    },
+                    "data": {
+                        "description": "Payload tambahan sesuai spesifikasi SISRUTE.",
+                        "type": "object"
+                    }
+                },
+                "type": "object"
+            },
+            "SatuSehatPayload": {
+                "description": "Payload FHIR yang diteruskan ke SATUSEHAT (Encounter, Condition, Observation, Medication).",
+                "properties": {
+                    "resource": {
+                        "description": "Payload FHIR sesuai tipe masing-masing resource.",
+                        "type": "object"
+                    }
+                },
+                "type": "object"
+            },
+            "PatientRecord": {
+                "description": "Representasi lengkap data pasien dari tabel patients.",
+                "properties": {
+                    "medical_record_number": {
+                        "type": "string"
+                    },
+                    "nik": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "gender": {
+                        "type": "string",
+                        "enum": [
+                            "L",
+                            "P"
+                        ]
+                    },
+                    "birth_date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "birth_place": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "address": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "phone": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "email": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "occupation": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "category": {
+                        "type": "string"
+                    },
+                    "bpjs_number": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "bpjs_class": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "bpjs_active_until": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "insurance_company": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "insurance_policy_number": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "insurance_card_number": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "government_program": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "government_program_number": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "referral_number": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "referring_hospital": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "referral_reason": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "referral_date": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "is_telemedicine": {
+                        "type": "boolean"
+                    },
+                    "telemedicine_platform": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "telemedicine_notes": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "service_type": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "allergies": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "medical_history": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "notes": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "created_by": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "updated_by": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "deleted_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "PatientListMeta": {
+                "properties": {
+                    "current_page": {
+                        "type": "integer"
+                    },
+                    "per_page": {
+                        "type": "integer"
+                    },
+                    "total": {
+                        "type": "integer"
+                    },
+                    "last_page": {
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "PatientListResponse": {
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PatientRecord"
+                        }
+                    },
+                    "meta": {
+                        "$ref": "#/components/schemas/PatientListMeta"
+                    }
+                },
+                "type": "object"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Bridge: Patients",
+            "description": "Endpoint untuk membaca data pasien lokal."
+        },
+        {
+            "name": "Bridge: BPJS VClaim",
+            "description": "Endpoint untuk BPJS VClaim (peserta, klaim, monitoring klaim)."
+        },
+        {
+            "name": "Bridge: SISRUTE",
+            "description": "Endpoint untuk SISRUTE (referral masuk, referral keluar, update status)."
+        },
+        {
+            "name": "Bridge: SatuSehat",
+            "description": "Endpoint untuk SatuSehat/Kemenkes demi exchange data FHIR."
+        }
+    ]
+}
